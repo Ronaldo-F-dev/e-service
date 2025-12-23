@@ -1,0 +1,61 @@
+<div class="position-sticky">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link {% if app.request.attributes.get('_route') == 'app_dashboard' %}active{% endif %}" href="{{ path('app_dashboard') }}">
+                <i class="bi bi-speedometer2"></i> Tableau de bord
+            </a>
+        </li>
+
+        {% if is_granted('ROLE_PERMISSIONNAIRE') %}
+            <li class="nav-item">
+                <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_demande' %}active{% endif %}" href="{{ path('app_demande_list') }}">
+                    <i class="bi bi-file-earmark-text"></i> Mes demandes
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ path('app_demande_new') }}">
+                    <i class="bi bi-plus-circle"></i> Nouvelle demande
+                </a>
+            </li>
+        {% endif %}
+
+        {% if is_granted('ROLE_DAVU') %}
+            <li class="nav-item">
+                <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_davu' %}active{% endif %}" href="{{ path('app_davu_dashboard') }}">
+                    <i class="bi bi-clipboard-check"></i> Évaluation
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ path('app_davu_instruction') }}">
+                    <i class="bi bi-pencil-square"></i> Instruction
+                </a>
+            </li>
+        {% endif %}
+
+        {% if is_granted('ROLE_DG') %}
+            <li class="nav-item">
+                <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_dg' %}active{% endif %}" href="{{ path('app_dg_dashboard') }}">
+                    <i class="bi bi-briefcase"></i> Examen DG
+                </a>
+            </li>
+        {% endif %}
+
+        {% if is_granted('ROLE_MINISTER') %}
+            <li class="nav-item">
+                <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_minister' %}active{% endif %}" href="{{ path('app_minister_dashboard') }}">
+                    <i class="bi bi-pen"></i> Signature
+                </a>
+            </li>
+        {% endif %}
+
+        <li class="nav-item">
+            <hr>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_help') }}">
+                <i class="bi bi-question-circle"></i> Aide
+            </a>
+        </li>
+    </ul>
+</div>

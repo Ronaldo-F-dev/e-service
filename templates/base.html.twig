@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}E-Service - Gestion des Autorisations{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text></svg>">
+    {% block stylesheets %}
+        {{ importmap('app') }}
+    {% endblock %}
+</head>
+<body>
+    {% include 'components/_navbar.html.twig' %}
+
+    <main class="container-fluid">
+        <div class="row">
+            {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                <nav class="col-md-2 col-lg-2 d-md-block bg-light sidebar py-3">
+                    {% include 'components/_sidebar.html.twig' %}
+                </nav>
+            {% endif %}
+
+            <div class="{% if is_granted('IS_AUTHENTICATED_FULLY') %}col-md-10 ms-sm-auto col-lg-10{% else %}col-12{% endif %} px-md-4">
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ label }} alert-dismissible fade show mt-3" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% block body %}{% endblock %}
+            </div>
+        </div>
+    </main>
+
+    {% block javascripts %}
+        {{ importmap('app') }}
+    {% endblock %}
+</body>
+</html>

@@ -1,0 +1,65 @@
+framework:
+    workflows:
+        demande_autorisation:
+            type: 'state_machine'
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: 'method'
+                property: 'status'
+            supports:
+                - App\Entity\Demande
+            initial_marking: A_SUBMITTED
+            places:
+                - A_SUBMITTED
+                - A_RECV_EVAL
+                - A_NOT_RECEIVABLE
+                - A_IN_INSTRUCTION
+                - A_AWAIT_COMPLEMENT
+                - A_COMPLEMENT_RECEIVED
+                - A_AWAIT_ADJUSTMENT_DAVU
+                - A_DG_REVIEW
+                - A_AWAIT_SIGNATURE_MIN
+                - A_ISSUED
+                - A_ARCHIVED
+            transitions:
+                submit:
+                    from: A_SUBMITTED
+                    to: A_RECV_EVAL
+                mark_receivable:
+                    from: A_RECV_EVAL
+                    to: A_IN_INSTRUCTION
+                mark_not_receivable:
+                    from: A_RECV_EVAL
+                    to: A_NOT_RECEIVABLE
+                resubmit:
+                    from: A_NOT_RECEIVABLE
+                    to: A_RECV_EVAL
+                request_complement:
+                    from:
+                        - A_IN_INSTRUCTION
+                        - A_COMPLEMENT_RECEIVED
+                    to: A_AWAIT_COMPLEMENT
+                submit_complement:
+                    from: A_AWAIT_COMPLEMENT
+                    to: A_COMPLEMENT_RECEIVED
+                continue_instruction:
+                    from:
+                        - A_COMPLEMENT_RECEIVED
+                        - A_AWAIT_ADJUSTMENT_DAVU
+                    to: A_IN_INSTRUCTION
+                submit_decision:
+                    from: A_IN_INSTRUCTION
+                    to: A_DG_REVIEW
+                approve_decision:
+                    from: A_DG_REVIEW
+                    to: A_AWAIT_SIGNATURE_MIN
+                request_adjustment:
+                    from: A_DG_REVIEW
+                    to: A_AWAIT_ADJUSTMENT_DAVU
+                issue_decision:
+                    from: A_AWAIT_SIGNATURE_MIN
+                    to: A_ISSUED
+                archive:
+                    from: A_ISSUED
+                    to: A_ARCHIVED
