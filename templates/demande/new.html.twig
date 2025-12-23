@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle demande - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Nouvelle demande</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="type" class="form-label">Type de demande *</label>
+                        <select class="form-select" id="type" name="type" required>
+                            <option value="">Sélectionnez un type</option>
+                            <option value="AUTORISATION">Autorisation (Délai: 15 jours)</option>
+                            <option value="REGULARISATION">Régularisation (Délai: 24 heures - URGENT)</option>
+                        </select>
+                        <small class="form-text text-muted">
+                            Une régularisation nécessite la référence d'une entreprise agréée.
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="gpsLatitude" class="form-label">GPS - Latitude *</label>
+                            <input type="text" class="form-control" id="gpsLatitude" name="gpsLatitude"
+                                   placeholder="Ex: 6.4969" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gpsLongitude" class="form-label">GPS - Longitude *</label>
+                            <input type="text" class="form-control" id="gpsLongitude" name="gpsLongitude"
+                                   placeholder="Ex: 2.6289" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="signalisationDispositions" class="form-label">Dispositions de signalisation *</label>
+                        <textarea class="form-control" id="signalisationDispositions" name="signalisationDispositions"
+                                  rows="3" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="planInformation" class="form-label">Plan d'information des usagers *</label>
+                        <textarea class="form-control" id="planInformation" name="planInformation"
+                                  rows="3" required></textarea>
+                    </div>
+
+                    <div class="mb-3" id="entrepriseField" style="display: none;">
+                        <label for="entrepriseAgreeeRef" class="form-label">
+                            Référence de l'entreprise agréée *
+                        </label>
+                        <input type="text" class="form-control" id="entrepriseAgreeeRef" name="entrepriseAgreeeRef"
+                               placeholder="REF-ENTREPRISE-XXXX">
+                        <small class="form-text text-muted">
+                            Obligatoire pour les régularisations
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="documents" class="form-label">Pièces jointes</label>
+                        <input type="file" class="form-control" id="documents" name="documents[]" multiple>
+                        <small class="form-text text-muted">
+                            Formats acceptés: PDF, JPG, PNG (max 5MB par fichier)
+                        </small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">Informations importantes</h6>
+                        <ul class="mb-0">
+                            <li>Tous les champs marqués d'un astérisque (*) sont obligatoires</li>
+                            <li>Une fois soumise, votre demande sera évaluée par le DAVU</li>
+                            <li>Vous recevrez des notifications à chaque étape du traitement</li>
+                            <li>Vérifiez bien toutes les informations avant de soumettre</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ path('app_demande_list') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Soumettre la demande
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('type').addEventListener('change', function() {
+    const entrepriseField = document.getElementById('entrepriseField');
+    const entrepriseInput = document.getElementById('entrepriseAgreeeRef');
+
+    if (this.value === 'REGULARISATION') {
+        entrepriseField.style.display = 'block';
+        entrepriseInput.required = true;
+    } else {
+        entrepriseField.style.display = 'none';
+        entrepriseInput.required = false;
+    }
+});
+</script>
+{% endblock %}

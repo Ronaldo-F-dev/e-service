@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Tableau de bord</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <h5 class="alert-heading">
+                <i class="bi bi-person-circle"></i> Bienvenue, {{ app.user.fullName }}
+            </h5>
+            <p class="mb-0">
+                {% if is_granted('ROLE_PERMISSIONNAIRE') %}
+                    Vous pouvez soumettre et suivre vos demandes d'autorisation et de régularisation.
+                {% elseif is_granted('ROLE_DAVU') %}
+                    Vous êtes responsable de l'évaluation et de l'instruction des demandes.
+                {% elseif is_granted('ROLE_DG') %}
+                    Vous êtes responsable de l'examen des décisions avant signature.
+                {% elseif is_granted('ROLE_MINISTER') %}
+                    Vous êtes responsable de la signature finale des décisions.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    {% if is_granted('ROLE_PERMISSIONNAIRE') %}
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Mes demandes</h5>
+                <h2 class="card-text">{{ app.user.demandes|length }}</h2>
+                <a href="{{ path('app_demande_list') }}" class="btn btn-light btn-sm">Voir tout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Nouvelle demande</h5>
+                <p class="card-text">Soumettre une demande</p>
+                <a href="{{ path('app_demande_new') }}" class="btn btn-light btn-sm">Créer</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="col-md-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Notifications</h5>
+                <h2 class="card-text">0</h2>
+                <a href="{{ path('app_notifications') }}" class="btn btn-light btn-sm">Voir tout</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Accès rapides</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% if is_granted('ROLE_PERMISSIONNAIRE') %}
+                    <a href="{{ path('app_demande_list') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-file-earmark-text"></i> Mes demandes
+                    </a>
+                    <a href="{{ path('app_demande_new') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-plus-circle"></i> Nouvelle demande
+                    </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_DAVU') %}
+                    <a href="{{ path('app_davu_dashboard') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-clipboard-check"></i> Demandes à évaluer
+                    </a>
+                    <a href="{{ path('app_davu_instruction') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-pencil-square"></i> Demandes à instruire
+                    </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_DG') %}
+                    <a href="{{ path('app_dg_dashboard') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-briefcase"></i> Décisions à examiner
+                    </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_MINISTER') %}
+                    <a href="{{ path('app_minister_dashboard') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-pen"></i> Décisions à signer
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ path('app_profile') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person"></i> Mon profil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

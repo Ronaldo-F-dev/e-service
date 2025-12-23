@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord Ministre - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Tableau de bord Ministre</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Décisions à signer</h5>
+                <h2 class="card-text">{{ pendingSignature|length }}</h2>
+                <p class="mb-0">En attente de votre signature</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Décisions en attente de signature</h5>
+            </div>
+            <div class="card-body">
+                {% if pendingSignature is empty %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune décision en attente de signature.
+                </div>
+                {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Type demande</th>
+                                <th>Type décision</th>
+                                <th>Permissionnaire</th>
+                                <th>Date validation DG</th>
+                                <th>SLA</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in pendingSignature %}
+                            <tr>
+                                <td><code>{{ demande.reference }}</code></td>
+                                <td>
+                                    {% if demande.type == 'AUTORISATION' %}
+                                    <span class="badge bg-primary">Autorisation</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Régularisation</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if demande.decisionType == 'ACCEPTATION' %}
+                                    <span class="badge bg-success">Acceptation</span>
+                                    {% elseif demande.decisionType == 'REFUS' %}
+                                    <span class="badge bg-danger">Refus</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ demande.permissionnaire.fullName }}</td>
+                                <td>{{ demande.updatedAt|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    {% if demande.slaRemainingHours > 48 %}
+                                    <span class="text-success">{{ demande.slaRemainingHours }}h</span>
+                                    {% elseif demande.slaRemainingHours > 0 %}
+                                    <span class="text-warning">{{ demande.slaRemainingHours }}h</span>
+                                    {% else %}
+                                    <span class="text-danger">Expiré</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ path('app_minister_sign', {id: demande.id}) }}"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pen"></i> Signer
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

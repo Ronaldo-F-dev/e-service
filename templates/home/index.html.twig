@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bienvenue - E-Service{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="text-center mb-5">
+                <h1 class="display-4">E-Service</h1>
+                <p class="lead">Système de Gestion des Autorisations et Régularisations</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-file-earmark-text"></i> Autorisations
+                            </h5>
+                            <p class="card-text">
+                                Déposez et suivez vos demandes d'autorisation en ligne.
+                                Processus simplifié avec suivi en temps réel.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-clock-history"></i> Régularisations
+                            </h5>
+                            <p class="card-text">
+                                Traitement urgent en 24 heures. Soumettez vos demandes
+                                de régularisation avec les références requises.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-bell"></i> Notifications
+                            </h5>
+                            <p class="card-text">
+                                Recevez des alertes à chaque étape du traitement
+                                de votre demande.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-shield-check"></i> Sécurisé
+                            </h5>
+                            <p class="card-text">
+                                Authentification par NPI et IFU. Vos données sont
+                                protégées et sécurisées.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </a>
+            </div>
+
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    Nouveau sur la plateforme ? Contactez votre administrateur pour créer un compte.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

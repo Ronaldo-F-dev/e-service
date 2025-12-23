@@ -8,11 +8,13 @@ use App\Entity\User;
 use App\Repository\DemandeRepository;
 use App\Repository\StatusHistoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 class WorkflowManager
 {
     public function __construct(
+        #[Autowire(service: 'state_machine.demande_autorisation')]
         private WorkflowInterface $demandeAutorisationStateMachine,
         private EntityManagerInterface $entityManager,
         private DemandeRepository $demandeRepository,

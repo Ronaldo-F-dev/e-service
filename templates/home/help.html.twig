@@ -1,0 +1,148 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Aide - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Aide</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Processus de demande</h5>
+            </div>
+            <div class="card-body">
+                <h6>Étapes du traitement :</h6>
+                <ol class="list-group list-group-numbered">
+                    <li class="list-group-item">
+                        <strong>Soumission</strong> - Le permissionnaire soumet sa demande
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Évaluation</strong> - Le DAVU évalue la recevabilité
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Instruction</strong> - Le DAVU instruit le dossier et rédige la décision
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Examen DG</strong> - Le Directeur Général examine la décision
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Signature</strong> - Le Ministre signe la décision
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Délivrance</strong> - La décision est délivrée au permissionnaire
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Délais de traitement (SLA)</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Type de demande</th>
+                            <th>Délai</th>
+                            <th>Alertes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Autorisation</strong></td>
+                            <td>15 jours</td>
+                            <td>J-5 (warning), J-2 (critical)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Régularisation</strong></td>
+                            <td>24 heures</td>
+                            <td>H-4 (urgent)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="mb-0">
+                    <small class="text-muted">
+                        Note : Le SLA est mis en pause lors des demandes de complément d'information.
+                    </small>
+                </p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Documents requis</h5>
+            </div>
+            <div class="card-body">
+                <h6>Pour une autorisation :</h6>
+                <ul>
+                    <li>Pièces d'identité</li>
+                    <li>Coordonnées GPS du site</li>
+                    <li>Plan de signalisation</li>
+                    <li>Plan d'information des usagers</li>
+                </ul>
+
+                <h6 class="mt-3">Pour une régularisation :</h6>
+                <ul>
+                    <li>Tous les documents ci-dessus</li>
+                    <li>Références de l'entreprise agréée (obligatoire)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Statuts des demandes</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <span class="badge bg-secondary">Soumise</span>
+                    <small class="d-block text-muted">En attente d'évaluation</small>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-info">En évaluation</span>
+                    <small class="d-block text-muted">DAVU examine la recevabilité</small>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-warning">Non recevable</span>
+                    <small class="d-block text-muted">Corrections requises</small>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-primary">En instruction</span>
+                    <small class="d-block text-muted">Traitement en cours</small>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-info">Examen DG</span>
+                    <small class="d-block text-muted">En attente de validation</small>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-warning">Signature</span>
+                    <small class="d-block text-muted">En attente de signature</small>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-success">Délivrée</span>
+                    <small class="d-block text-muted">Décision disponible</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Contact</h5>
+            </div>
+            <div class="card-body">
+                <p>Pour toute question, contactez :</p>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-envelope"></i> support@example.com</li>
+                    <li><i class="bi bi-telephone"></i> +229 XX XX XX XX</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

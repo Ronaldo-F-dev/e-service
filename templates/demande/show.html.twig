@@ -1,0 +1,201 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demande {{ demande.reference }} - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Demande {{ demande.reference }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        {% if demande.status == 'A_NOT_RECEIVABLE' %}
+        <form method="post" action="{{ path('app_demande_resubmit', {id: demande.id}) }}" class="me-2">
+            <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Êtes-vous sûr de vouloir resoumettre cette demande ?')">
+                <i class="bi bi-arrow-repeat"></i> Resoumettre
+            </button>
+        </form>
+        {% endif %}
+        <a href="{{ path('app_demande_list') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Informations générales</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tbody>
+                        <tr>
+                            <th style="width: 30%;">Référence</th>
+                            <td><code>{{ demande.reference }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Type</th>
+                            <td>
+                                {% if demande.type == 'AUTORISATION' %}
+                                <span class="badge bg-primary">Autorisation</span>
+                                {% else %}
+                                <span class="badge bg-warning">Régularisation</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Statut</th>
+                            <td>
+                                <span class="badge bg-info">
+                                    {{ demande.status|replace({'A_': '', '_': ' '})|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Date de soumission</th>
+                            <td>{{ demande.createdAt|date('d/m/Y à H:i') }}</td>
+                        </tr>
+                        {% if demande.updatedAt %}
+                        <tr>
+                            <th>Dernière mise à jour</th>
+                            <td>{{ demande.updatedAt|date('d/m/Y à H:i') }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Détails de la demande</h5>
+            </div>
+            <div class="card-body">
+                <h6>Description :</h6>
+                <p>{{ demande.description|nl2br }}</p>
+
+                <h6>Coordonnées GPS :</h6>
+                <p>
+                    <strong>Latitude:</strong> {{ demande.gpsLatitude }}<br>
+                    <strong>Longitude:</strong> {{ demande.gpsLongitude }}
+                </p>
+
+                <h6>Dispositions de signalisation :</h6>
+                <p>{{ demande.signalisationDispositions|nl2br }}</p>
+
+                <h6>Plan d'information des usagers :</h6>
+                <p>{{ demande.planInformation|nl2br }}</p>
+
+                {% if demande.entrepriseAgreeeRef %}
+                <h6>Entreprise agréée :</h6>
+                <p><code>{{ demande.entrepriseAgreeeRef }}</code></p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if demande.statusHistories is not empty %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Historique</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for history in demande.statusHistories %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                {{ history.fromStatus|replace({'A_': '', '_': ' '})|title }}
+                                <i class="bi bi-arrow-right"></i>
+                                {{ history.toStatus|replace({'A_': '', '_': ' '})|title }}
+                            </h6>
+                            <small class="text-muted">{{ history.createdAt|date('d/m/Y H:i') }}</small>
+                        </div>
+                        {% if history.comment %}
+                        <p class="mb-1">{{ history.comment }}</p>
+                        {% endif %}
+                        <small class="text-muted">Par: {{ history.changedBy.fullName }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">SLA</h5>
+            </div>
+            <div class="card-body">
+                {% if demande.slaDeadline %}
+                <p><strong>Échéance:</strong><br>{{ demande.slaDeadline|date('d/m/Y à H:i') }}</p>
+                {% if demande.slaRemainingHours is not null %}
+                <p>
+                    <strong>Temps restant:</strong><br>
+                    {% if demande.slaRemainingHours > 0 %}
+                    <span class="badge bg-success">{{ demande.slaRemainingHours }} heures</span>
+                    {% else %}
+                    <span class="badge bg-danger">Expiré</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+                {% if demande.slaPaused %}
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-pause-circle"></i> SLA en pause
+                </div>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">Aucun SLA actif</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if demande.isUrgent %}
+        <div class="card mb-3 border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Urgent</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">Cette demande est marquée comme urgente.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if demande.documents is not empty %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Pièces jointes</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for document in demande.documents %}
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ document.originalFilename }}</h6>
+                        </div>
+                        <small class="text-muted">{{ document.fileSizeFormatted }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if enabledTransitions is not empty %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Actions disponibles</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Transitions possibles depuis votre rôle:</p>
+                <ul class="list-unstyled">
+                    {% for transition in enabledTransitions %}
+                    <li>{{ transition.name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Instruire la demande {{ demande.reference }} - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Instruire la demande {{ demande.reference }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ path('app_davu_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Résumé de la demande</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th style="width: 30%;">Référence</th>
+                        <td><code>{{ demande.reference }}</code></td>
+                    </tr>
+                    <tr>
+                        <th>Type</th>
+                        <td>
+                            {% if demande.type == 'AUTORISATION' %}
+                            <span class="badge bg-primary">Autorisation</span>
+                            {% else %}
+                            <span class="badge bg-warning">Régularisation</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Permissionnaire</th>
+                        <td>{{ demande.permissionnaire.fullName }}</td>
+                    </tr>
+                    <tr>
+                        <th>Description</th>
+                        <td>{{ demande.description }}</td>
+                    </tr>
+                </table>
+                <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#detailsModal">
+                    <i class="bi bi-eye"></i> Voir tous les détails
+                </a>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Rédiger la décision</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ path('app_davu_submit_decision', {id: demande.id}) }}">
+                    <div class="mb-3">
+                        <label for="decision_type" class="form-label">Type de décision *</label>
+                        <select class="form-select" id="decision_type" name="decision_type" required>
+                            <option value="">Sélectionnez...</option>
+                            <option value="ACCEPTATION">Acceptation</option>
+                            <option value="REFUS">Refus</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="decision_content" class="form-label">Contenu de la décision *</label>
+                        <textarea class="form-control" id="decision_content" name="decision_content"
+                                  rows="10" required
+                                  placeholder="Rédigez ici le contenu complet de la lettre de décision..."></textarea>
+                        <small class="form-text text-muted">
+                            Utilisez le modèle approprié selon le type de décision.
+                        </small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading"><i class="bi bi-info-circle"></i> Points à inclure :</h6>
+                        <ul class="mb-0">
+                            <li>Référence de la demande</li>
+                            <li>Résumé de l'analyse technique</li>
+                            <li>Justification de la décision</li>
+                            <li>Conditions et prescriptions (si acceptation)</li>
+                            <li>Voies de recours (si refus)</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Soumettre au DG pour examen
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> Demander un complément</h5>
+            </div>
+            <div class="card-body">
+                <p>Si des informations supplémentaires sont nécessaires.</p>
+                <form method="post" action="{{ path('app_davu_request_complement', {id: demande.id}) }}">
+                    <div class="mb-3">
+                        <label for="complement_comment" class="form-label">Informations demandées *</label>
+                        <textarea class="form-control" id="complement_comment" name="comment"
+                                  rows="4" required
+                                  placeholder="Précisez les informations complémentaires requises..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100"
+                            onclick="return confirm('Envoyer la demande de complément ?')">
+                        <i class="bi bi-envelope"></i> Demander complément
+                    </button>
+                </form>
+                <small class="text-muted">
+                    Le SLA sera mis en pause.
+                </small>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">SLA</h5>
+            </div>
+            <div class="card-body">
+                {% if demande.slaDeadline %}
+                <p><strong>Échéance:</strong><br>{{ demande.slaDeadline|date('d/m/Y à H:i') }}</p>
+                {% if demande.slaRemainingHours is not null %}
+                <p>
+                    <strong>Temps restant:</strong><br>
+                    {% if demande.slaRemainingHours > 48 %}
+                    <span class="badge bg-success">{{ demande.slaRemainingHours }} heures</span>
+                    {% elseif demande.slaRemainingHours > 0 %}
+                    <span class="badge bg-warning">{{ demande.slaRemainingHours }} heures</span>
+                    {% else %}
+                    <span class="badge bg-danger">Expiré</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        {% if demande.dgComments %}
+        <div class="card mb-3 border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-chat-left-text"></i> Commentaires du DG</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ demande.dgComments|nl2br }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Modèles de décision</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Acceptation:</strong></p>
+                <ul class="small">
+                    <li>Objet de la décision</li>
+                    <li>Analyse technique favorable</li>
+                    <li>Conditions d'exécution</li>
+                    <li>Prescriptions techniques</li>
+                </ul>
+                <p class="mb-2 mt-3"><strong>Refus:</strong></p>
+                <ul class="small">
+                    <li>Motifs du refus</li>
+                    <li>Éléments non conformes</li>
+                    <li>Voies de recours</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal for full details #}
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Détails complets de la demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Description :</h6>
+                <p>{{ demande.description|nl2br }}</p>
+
+                <h6>Coordonnées GPS :</h6>
+                <p>Latitude: {{ demande.gpsLatitude }}, Longitude: {{ demande.gpsLongitude }}</p>
+
+                <h6>Dispositions de signalisation :</h6>
+                <p>{{ demande.signalisationDispositions|nl2br }}</p>
+
+                <h6>Plan d'information des usagers :</h6>
+                <p>{{ demande.planInformation|nl2br }}</p>
+
+                {% if demande.entrepriseAgreeeRef %}
+                <h6>Entreprise agréée :</h6>
+                <p><code>{{ demande.entrepriseAgreeeRef }}</code></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

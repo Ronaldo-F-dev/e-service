@@ -1,0 +1,182 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Signer la décision - {{ demande.reference }} - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Signer la décision - {{ demande.reference }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ path('app_minister_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            Cette décision a été examinée et validée par le Directeur Général.
+            Elle est prête pour votre signature finale.
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations de la demande</h5>
+            </div>
+            <div class="card-body">
+                <table class="table mb-0">
+                    <tr>
+                        <th style="width: 30%;">Référence</th>
+                        <td><code>{{ demande.reference }}</code></td>
+                    </tr>
+                    <tr>
+                        <th>Type demande</th>
+                        <td>
+                            {% if demande.type == 'AUTORISATION' %}
+                            <span class="badge bg-primary">Autorisation</span>
+                            {% else %}
+                            <span class="badge bg-warning">Régularisation</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Type décision</th>
+                        <td>
+                            {% if demande.decisionType == 'ACCEPTATION' %}
+                            <span class="badge bg-success">Acceptation</span>
+                            {% elseif demande.decisionType == 'REFUS' %}
+                            <span class="badge bg-danger">Refus</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Permissionnaire</th>
+                        <td>{{ demande.permissionnaire.fullName }}</td>
+                    </tr>
+                    <tr>
+                        <th>Organisation</th>
+                        <td>{{ demande.permissionnaire.organization ?? 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ demande.permissionnaire.email }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Lettre de décision (Mode lecture seule)</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-lock"></i> Ce document a été verrouillé par le DG et ne peut plus être modifié.
+                </div>
+                <div class="border p-4 bg-light">
+                    <pre style="white-space: pre-wrap; font-family: inherit;">{{ demande.decisionContent }}</pre>
+                </div>
+            </div>
+        </div>
+
+        {% if demande.statusHistories is not empty %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Historique du traitement</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for history in demande.statusHistories|slice(0, 5) %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                {{ history.toStatus|replace({'A_': '', '_': ' '})|title }}
+                            </h6>
+                            <small class="text-muted">{{ history.createdAt|date('d/m/Y H:i') }}</small>
+                        </div>
+                        {% if history.comment %}
+                        <p class="mb-1 small">{{ history.comment }}</p>
+                        {% endif %}
+                        <small class="text-muted">Par: {{ history.changedBy.fullName }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3 border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-pen"></i> Signature</h5>
+            </div>
+            <div class="card-body">
+                <p>En signant cette décision, vous confirmez:</p>
+                <ul class="small">
+                    <li>Avoir pris connaissance du contenu</li>
+                    <li>Approuver la décision dans sa forme actuelle</li>
+                    <li>Autoriser la délivrance au permissionnaire</li>
+                </ul>
+
+                <form method="post" action="{{ path('app_minister_sign_confirm', {id: demande.id}) }}">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="confirmCheck" required>
+                        <label class="form-check-label" for="confirmCheck">
+                            Je confirme avoir lu et approuvé cette décision
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 btn-lg"
+                            onclick="return confirm('Confirmer la signature de cette décision ?\n\nCette action est irréversible.')">
+                        <i class="bi bi-pen"></i> Signer et délivrer
+                    </button>
+                </form>
+
+                <small class="text-muted mt-2 d-block">
+                    Une fois signée, la décision sera immédiatement délivrée au permissionnaire.
+                </small>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">SLA</h5>
+            </div>
+            <div class="card-body">
+                {% if demande.slaDeadline %}
+                <p><strong>Échéance:</strong><br>{{ demande.slaDeadline|date('d/m/Y à H:i') }}</p>
+                {% if demande.slaRemainingHours is not null %}
+                <p>
+                    <strong>Temps restant:</strong><br>
+                    {% if demande.slaRemainingHours > 48 %}
+                    <span class="badge bg-success">{{ demande.slaRemainingHours }} heures</span>
+                    {% elseif demande.slaRemainingHours > 0 %}
+                    <span class="badge bg-warning">{{ demande.slaRemainingHours }} heures</span>
+                    {% else %}
+                    <span class="badge bg-danger">Expiré</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Workflow</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                    <p class="mb-0 small mt-2">
+                        Cette demande a complété toutes les étapes de validation.
+                        Votre signature est la dernière étape avant la délivrance.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

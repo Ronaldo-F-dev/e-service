@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes demandes - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Mes demandes</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ path('app_demande_new') }}" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i> Nouvelle demande
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        {% if demandes is empty %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Vous n'avez aucune demande pour le moment.
+            <a href="{{ path('app_demande_new') }}" class="alert-link">Créer votre première demande</a>
+        </div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Type</th>
+                        <th>Statut</th>
+                        <th>Date création</th>
+                        <th>SLA</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for demande in demandes %}
+                    <tr>
+                        <td><code>{{ demande.reference }}</code></td>
+                        <td>
+                            {% if demande.type == 'AUTORISATION' %}
+                            <span class="badge bg-primary">Autorisation</span>
+                            {% else %}
+                            <span class="badge bg-warning">Régularisation</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set statusClass = 'secondary' %}
+                            {% if demande.status == 'A_SUBMITTED' %}
+                                {% set statusClass = 'secondary' %}
+                            {% elseif demande.status == 'A_IN_INSTRUCTION' %}
+                                {% set statusClass = 'primary' %}
+                            {% elseif demande.status == 'A_NOT_RECEIVABLE' %}
+                                {% set statusClass = 'warning' %}
+                            {% elseif demande.status == 'A_ISSUED' %}
+                                {% set statusClass = 'success' %}
+                            {% endif %}
+                            <span class="badge bg-{{ statusClass }}">
+                                {{ demande.status|replace({'A_': '', '_': ' '})|title }}
+                            </span>
+                        </td>
+                        <td>{{ demande.createdAt|date('d/m/Y') }}</td>
+                        <td>
+                            {% if demande.slaRemainingHours is not null %}
+                                {% if demande.slaRemainingHours > 0 %}
+                                <span class="text-success">{{ demande.slaRemainingHours }}h</span>
+                                {% else %}
+                                <span class="text-danger">Expiré</span>
+                                {% endif %}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_demande_show', {id: demande.id}) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

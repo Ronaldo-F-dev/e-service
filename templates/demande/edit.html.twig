@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier la demande {{ demande.reference }} - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Modifier la demande {{ demande.reference }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-10">
+        {% if demande.status != 'A_NOT_RECEIVABLE' %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            Cette demande ne peut être modifiée que si elle est marquée comme "Non recevable".
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body">
+                <div class="alert alert-info">
+                    Apportez les corrections demandées et resoumettez votre demande.
+                </div>
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required>{{ demande.description }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="gpsLatitude" class="form-label">GPS - Latitude *</label>
+                            <input type="text" class="form-control" id="gpsLatitude" name="gpsLatitude"
+                                   value="{{ demande.gpsLatitude }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gpsLongitude" class="form-label">GPS - Longitude *</label>
+                            <input type="text" class="form-control" id="gpsLongitude" name="gpsLongitude"
+                                   value="{{ demande.gpsLongitude }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="signalisationDispositions" class="form-label">Dispositions de signalisation *</label>
+                        <textarea class="form-control" id="signalisationDispositions" name="signalisationDispositions"
+                                  rows="3" required>{{ demande.signalisationDispositions }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="planInformation" class="form-label">Plan d'information des usagers *</label>
+                        <textarea class="form-control" id="planInformation" name="planInformation"
+                                  rows="3" required>{{ demande.planInformation }}</textarea>
+                    </div>
+
+                    {% if demande.type == 'REGULARISATION' %}
+                    <div class="mb-3">
+                        <label for="entrepriseAgreeeRef" class="form-label">
+                            Référence de l'entreprise agréée *
+                        </label>
+                        <input type="text" class="form-control" id="entrepriseAgreeeRef" name="entrepriseAgreeeRef"
+                               value="{{ demande.entrepriseAgreeeRef }}" required>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="documents" class="form-label">Ajouter des pièces jointes</label>
+                        <input type="file" class="form-control" id="documents" name="documents[]" multiple>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ path('app_demande_show', {id: demande.id}) }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

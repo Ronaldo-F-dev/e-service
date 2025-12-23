@@ -1,0 +1,211 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord DAVU - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Tableau de bord DAVU</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">En attente d'évaluation</h5>
+                <h2 class="card-text">{{ pendingEvaluation|length }}</h2>
+                <p class="mb-0">Demandes à évaluer</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">En instruction</h5>
+                <h2 class="card-text">{{ inInstruction|length }}</h2>
+                <p class="mb-0">Demandes à instruire</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Compléments reçus</h5>
+                <h2 class="card-text">{{ complementReceived|length }}</h2>
+                <p class="mb-0">Demandes à reprendre</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <ul class="nav nav-tabs mb-3" id="davuTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="evaluation-tab" data-bs-toggle="tab" data-bs-target="#evaluation"
+                        type="button" role="tab">
+                    À évaluer ({{ pendingEvaluation|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="instruction-tab" data-bs-toggle="tab" data-bs-target="#instruction"
+                        type="button" role="tab">
+                    En instruction ({{ inInstruction|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="complement-tab" data-bs-toggle="tab" data-bs-target="#complement"
+                        type="button" role="tab">
+                    Compléments ({{ complementReceived|length }})
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="davuTabsContent">
+            {# Tab évaluation #}
+            <div class="tab-pane fade show active" id="evaluation" role="tabpanel">
+                {% if pendingEvaluation is empty %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune demande en attente d'évaluation.
+                </div>
+                {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Type</th>
+                                <th>Permissionnaire</th>
+                                <th>Date soumission</th>
+                                <th>SLA</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in pendingEvaluation %}
+                            <tr>
+                                <td><code>{{ demande.reference }}</code></td>
+                                <td>
+                                    {% if demande.type == 'AUTORISATION' %}
+                                    <span class="badge bg-primary">Autorisation</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Régularisation</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ demande.permissionnaire.fullName }}</td>
+                                <td>{{ demande.createdAt|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    {% if demande.slaRemainingHours > 0 %}
+                                    <span class="text-success">{{ demande.slaRemainingHours }}h</span>
+                                    {% else %}
+                                    <span class="text-danger">Expiré</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ path('app_davu_evaluate', {id: demande.id}) }}"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="bi bi-clipboard-check"></i> Évaluer
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+
+            {# Tab instruction #}
+            <div class="tab-pane fade" id="instruction" role="tabpanel">
+                {% if inInstruction is empty %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune demande en cours d'instruction.
+                </div>
+                {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Type</th>
+                                <th>Permissionnaire</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in inInstruction %}
+                            <tr>
+                                <td><code>{{ demande.reference }}</code></td>
+                                <td>
+                                    {% if demande.type == 'AUTORISATION' %}
+                                    <span class="badge bg-primary">Autorisation</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Régularisation</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ demande.permissionnaire.fullName }}</td>
+                                <td>{{ demande.createdAt|date('d/m/Y') }}</td>
+                                <td>
+                                    <a href="{{ path('app_davu_instruct', {id: demande.id}) }}"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil-square"></i> Instruire
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+
+            {# Tab complément #}
+            <div class="tab-pane fade" id="complement" role="tabpanel">
+                {% if complementReceived is empty %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucun complément reçu.
+                </div>
+                {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Type</th>
+                                <th>Permissionnaire</th>
+                                <th>Date réception</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demande in complementReceived %}
+                            <tr>
+                                <td><code>{{ demande.reference }}</code></td>
+                                <td>
+                                    {% if demande.type == 'AUTORISATION' %}
+                                    <span class="badge bg-primary">Autorisation</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Régularisation</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ demande.permissionnaire.fullName }}</td>
+                                <td>{{ demande.updatedAt|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    <a href="{{ path('app_davu_instruct', {id: demande.id}) }}"
+                                       class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-circle"></i> Reprendre
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

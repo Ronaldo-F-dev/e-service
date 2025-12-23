@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Examiner la décision - {{ demande.reference }} - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Examiner la décision - {{ demande.reference }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ path('app_dg_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations de la demande</h5>
+            </div>
+            <div class="card-body">
+                <table class="table mb-0">
+                    <tr>
+                        <th style="width: 30%;">Référence</th>
+                        <td><code>{{ demande.reference }}</code></td>
+                    </tr>
+                    <tr>
+                        <th>Type</th>
+                        <td>
+                            {% if demande.type == 'AUTORISATION' %}
+                            <span class="badge bg-primary">Autorisation</span>
+                            {% else %}
+                            <span class="badge bg-warning">Régularisation</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Permissionnaire</th>
+                        <td>{{ demande.permissionnaire.fullName }}</td>
+                    </tr>
+                    <tr>
+                        <th>Organisation</th>
+                        <td>{{ demande.permissionnaire.organization ?? 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Type de décision</th>
+                        <td>
+                            {% if demande.decisionType == 'ACCEPTATION' %}
+                            <span class="badge bg-success">Acceptation</span>
+                            {% elseif demande.decisionType == 'REFUS' %}
+                            <span class="badge bg-danger">Refus</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Lettre de décision</h5>
+            </div>
+            <div class="card-body">
+                <div class="border p-4 bg-light">
+                    <pre style="white-space: pre-wrap; font-family: inherit;">{{ demande.decisionContent }}</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Détails de la demande d'origine</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#demandeDetails">
+                    <i class="bi bi-chevron-down"></i> Afficher/Masquer les détails
+                </button>
+
+                <div class="collapse mt-3" id="demandeDetails">
+                    <h6>Description :</h6>
+                    <p>{{ demande.description|nl2br }}</p>
+
+                    <h6>Coordonnées GPS :</h6>
+                    <p>Latitude: {{ demande.gpsLatitude }}, Longitude: {{ demande.gpsLongitude }}</p>
+
+                    <h6>Dispositions de signalisation :</h6>
+                    <p>{{ demande.signalisationDispositions|nl2br }}</p>
+
+                    <h6>Plan d'information des usagers :</h6>
+                    <p>{{ demande.planInformation|nl2br }}</p>
+
+                    {% if demande.entrepriseAgreeeRef %}
+                    <h6>Entreprise agréée :</h6>
+                    <p><code>{{ demande.entrepriseAgreeeRef }}</code></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Approuver</h5>
+            </div>
+            <div class="card-body">
+                <p>La décision est conforme et peut être envoyée pour signature.</p>
+                <form method="post" action="{{ path('app_dg_approve', {id: demande.id}) }}">
+                    <button type="submit" class="btn btn-success w-100"
+                            onclick="return confirm('Confirmer l\'approbation de cette décision ?')">
+                        <i class="bi bi-check-circle"></i> Approuver la décision
+                    </button>
+                </form>
+                <small class="text-muted mt-2 d-block">
+                    La décision sera verrouillée et envoyée au Ministre pour signature.
+                </small>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Demander un ajustement</h5>
+            </div>
+            <div class="card-body">
+                <p>La décision nécessite des modifications par le DAVU.</p>
+                <form method="post" action="{{ path('app_dg_request_adjustment', {id: demande.id}) }}">
+                    <div class="mb-3">
+                        <label for="comments" class="form-label">Commentaires et ajustements demandés *</label>
+                        <textarea class="form-control" id="comments" name="comments"
+                                  rows="5" required
+                                  placeholder="Précisez les modifications à apporter..."></textarea>
+                        <small class="form-text text-muted">
+                            Soyez précis pour faciliter les corrections.
+                        </small>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100"
+                            onclick="return confirm('Envoyer la demande d\'ajustement au DAVU ?')">
+                        <i class="bi bi-arrow-left-circle"></i> Demander ajustement
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Points de contrôle</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li><i class="bi bi-check-square"></i> Conformité réglementaire</li>
+                    <li><i class="bi bi-check-square"></i> Cohérence de l'analyse</li>
+                    <li><i class="bi bi-check-square"></i> Qualité rédactionnelle</li>
+                    <li><i class="bi bi-check-square"></i> Justifications suffisantes</li>
+                    <li><i class="bi bi-check-square"></i> Prescriptions claires</li>
+                    <li><i class="bi bi-check-square"></i> Références correctes</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

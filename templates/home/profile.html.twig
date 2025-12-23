@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Mon profil</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Informations personnelles</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tbody>
+                        <tr>
+                            <th style="width: 30%;">Nom complet</th>
+                            <td>{{ app.user.fullName }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email</th>
+                            <td>{{ app.user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>NPI</th>
+                            <td><code>{{ app.user.npi }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>IFU</th>
+                            <td><code>{{ app.user.ifu }}</code></td>
+                        </tr>
+                        {% if app.user.organization %}
+                        <tr>
+                            <th>Organisation</th>
+                            <td>{{ app.user.organization }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if app.user.phone %}
+                        <tr>
+                            <th>Téléphone</th>
+                            <td>{{ app.user.phone }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Compte créé le</th>
+                            <td>{{ app.user.createdAt|date('d/m/Y à H:i') }}</td>
+                        </tr>
+                        {% if app.user.lastLoginAt %}
+                        <tr>
+                            <th>Dernière connexion</th>
+                            <td>{{ app.user.lastLoginAt|date('d/m/Y à H:i') }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Rôles</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for role in app.user.roles %}
+                    <div class="list-group-item">
+                        <span class="badge bg-primary">
+                            {{ role|replace({'ROLE_': ''})|title }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Statut du compte</h5>
+            </div>
+            <div class="card-body">
+                {% if app.user.isActive %}
+                <span class="badge bg-success">Actif</span>
+                {% else %}
+                <span class="badge bg-danger">Inactif</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Évaluer la demande {{ demande.reference }} - E-Service{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Évaluer la demande {{ demande.reference }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ path('app_davu_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations de la demande</h5>
+            </div>
+            <div class="card-body">
+                <table class="table mb-0">
+                    <tr>
+                        <th style="width: 30%;">Type</th>
+                        <td>
+                            {% if demande.type == 'AUTORISATION' %}
+                            <span class="badge bg-primary">Autorisation</span>
+                            {% else %}
+                            <span class="badge bg-warning">Régularisation</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Permissionnaire</th>
+                        <td>{{ demande.permissionnaire.fullName }}</td>
+                    </tr>
+                    <tr>
+                        <th>Organisation</th>
+                        <td>{{ demande.permissionnaire.organization ?? 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ demande.permissionnaire.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>NPI / IFU</th>
+                        <td><code>{{ demande.permissionnaire.npi }}</code> / <code>{{ demande.permissionnaire.ifu }}</code></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Détails techniques</h5>
+            </div>
+            <div class="card-body">
+                <h6>Description :</h6>
+                <p>{{ demande.description|nl2br }}</p>
+
+                <h6>Coordonnées GPS :</h6>
+                <p>
+                    <strong>Latitude:</strong> {{ demande.gpsLatitude }}<br>
+                    <strong>Longitude:</strong> {{ demande.gpsLongitude }}
+                </p>
+
+                <h6>Dispositions de signalisation :</h6>
+                <p>{{ demande.signalisationDispositions|nl2br }}</p>
+
+                <h6>Plan d'information des usagers :</h6>
+                <p>{{ demande.planInformation|nl2br }}</p>
+
+                {% if demande.entrepriseAgreeeRef %}
+                <h6>Entreprise agréée :</h6>
+                <p><code>{{ demande.entrepriseAgreeeRef }}</code></p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if demande.documents is not empty %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Pièces jointes</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for document in demande.documents %}
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1"><i class="bi bi-file-earmark"></i> {{ document.originalFilename }}</h6>
+                            <small class="text-muted">{{ document.fileSizeFormatted }}</small>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Marquer recevable</h5>
+            </div>
+            <div class="card-body">
+                <p>La demande est complète et respecte tous les critères requis.</p>
+                <form method="post" action="{{ path('app_davu_mark_receivable', {id: demande.id}) }}">
+                    <div class="mb-3">
+                        <label for="comment_receivable" class="form-label">Commentaire (optionnel)</label>
+                        <textarea class="form-control" id="comment_receivable" name="comment" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100"
+                            onclick="return confirm('Confirmer que la demande est recevable ?')">
+                        <i class="bi bi-check-circle"></i> Marquer recevable
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-x-circle"></i> Marquer non recevable</h5>
+            </div>
+            <div class="card-body">
+                <p>La demande présente des manques ou erreurs qui nécessitent des corrections.</p>
+                <form method="post" action="{{ path('app_davu_mark_not_receivable', {id: demande.id}) }}">
+                    <div class="mb-3">
+                        <label for="comment_not_receivable" class="form-label">Motif * (requis)</label>
+                        <textarea class="form-control" id="comment_not_receivable" name="comment"
+                                  rows="4" required
+                                  placeholder="Précisez les corrections à apporter..."></textarea>
+                        <small class="form-text text-muted">
+                            Soyez précis pour aider le permissionnaire à corriger.
+                        </small>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100"
+                            onclick="return confirm('Confirmer que la demande est non recevable ?')">
+                        <i class="bi bi-x-circle"></i> Marquer non recevable
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Critères d'évaluation</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-square"></i> Identité vérifiée (NPI/IFU)</li>
+                    <li><i class="bi bi-check-square"></i> Coordonnées GPS valides</li>
+                    <li><i class="bi bi-check-square"></i> Plan de signalisation complet</li>
+                    <li><i class="bi bi-check-square"></i> Information usagers présente</li>
+                    {% if demande.type == 'REGULARISATION' %}
+                    <li><i class="bi bi-check-square"></i> Référence entreprise agréée</li>
+                    {% endif %}
+                    <li><i class="bi bi-check-square"></i> Documents requis joints</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
